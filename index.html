@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZENQ LUXURY STORE 😈</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #8b5cf6; --bg: #09090b; --card-bg: rgba(24, 24, 27, 0.8); --glass: rgba(255, 255, 255, 0.03); --txt: #fafafa; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: var(--bg); color: var(--txt); 
+            display: flex; justify-content: center; padding: 25px 15px; min-height: 100vh;
+            background-image: radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 25%),
+                              radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.1) 0%, transparent 25%);
+        }
+
+        .app-container { width: 100%; max-width: 440px; }
+
+        /* HEADER UI */
+        .header { 
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); backdrop-filter: blur(20px);
+            padding: 20px 24px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .brand-logo { font-weight: 800; font-size: 20px; letter-spacing: -1px; background: linear-gradient(to right, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .settings-btn { background: var(--glass); padding: 10px; border-radius: 14px; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .settings-btn:hover { background: rgba(139, 92, 246, 0.2); border-color: var(--accent); }
+
+        /* PRODUCT CARDS */
+        .product-list { display: grid; gap: 20px; }
+        .prod-card { 
+            background: var(--card-bg); border-radius: 32px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer; position: relative;
+        }
+        .prod-card:hover { transform: translateY(-8px); border-color: var(--accent); box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.3); }
+        .prod-img { width: 100%; height: 230px; object-fit: cover; transition: 0.5s; }
+        .prod-card:hover .prod-img { scale: 1.05; }
+        .prod-details { padding: 20px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); position: absolute; bottom: 0; width: 100%; }
+        .prod-name { font-weight: 700; font-size: 17px; }
+        .prod-price { background: var(--accent); color: white; padding: 6px 14px; border-radius: 14px; font-weight: 800; font-size: 14px; box-shadow: 0 8px 15px rgba(139, 92, 246, 0.4); }
+
+        /* MODERN MODALS */
+        .overlay { 
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px); z-index: 1000; justify-content: center; align-items: flex-end;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .modal { 
+            background: #121214; width: 100%; max-width: 440px; 
+            border-radius: 40px 40px 0 0; border: 1px solid rgba(255,255,255,0.1);
+            padding: 35px 25px; transform: translateY(0); animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* INPUTS & BUTTONS */
+        input { 
+            width: 100%; padding: 16px; margin: 10px 0; background: #1c1c1f; 
+            border: 1px solid rgba(255,255,255,0.05); color: #fff; border-radius: 18px; outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); background: #232326; }
+        .btn { 
+            width: 100%; padding: 18px; border-radius: 20px; border: none; 
+            font-weight: 800; cursor: pointer; transition: 0.3s; margin-top: 15px;
+            font-size: 15px; letter-spacing: 0.5px;
+        }
+        .btn-main { background: var(--accent); color: #fff; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3); }
+        .btn-main:active { transform: scale(0.97); }
+        .btn-close { background: transparent; color: #6b7280; font-weight: 600; }
+
+        /* ADMIN DASHBOARD ELEMENTS */
+        .admin-scroll { max-height: 60vh; overflow-y: auto; padding-right: 5px; }
+        .admin-card { background: rgba(255,255,255,0.03); padding: 20px; border-radius: 24px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header class="header">
+            <div class="brand-logo">ZENQ PREMIUM</div>
+            <div class="settings-btn" onclick="openSettings()">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+        </header>
+        
+        <div id="productGrid" class="product-list"></div>
+    </div>
+
+    <div id="modalSettings" class="overlay" onclick="handleOutsideClick(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2 style="font-weight: 800; font-size: 24px; margin-bottom: 10px;">Security Hub</h2>
+            <p style="color: #6b7280; font-size: 14px; margin-bottom: 25px;">Masukkan akses kunci untuk mengelola toko.</p>
+            <div id="settingContent">
+                <input type="password" id="adminKey" placeholder="Admin Access Key">
+                <button class="btn btn-main" onclick="verifyAccess()">AUTHORIZE ACCESS</button>
+            </div>
+            <button class="btn btn-close" onclick="closeM()">CANCEL</button>
+        </div>
+    </div>
+
+    <div id="modalAdmin" class="overlay">
+        <div class="modal" style="border-radius: 40px 40px 0 0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="font-weight:800;">Merchant Center</h2>
+                <div style="background:var(--accent); padding:5px 12px; border-radius:10px; font-size:10px; font-weight:800;">LIVE</div>
+            </div>
+            <div id="adminProductList" class="admin-scroll"></div>
+            <button class="btn btn-main" onclick="addNewProduct()" style="background:#10b981">+ CREATE PRODUCT</button>
+            <button class="btn btn-main" onclick="location.reload()">SAVE CHANGES</button>
+        </div>
+    </div>
+
+    <div id="modalPay" class="overlay" onclick="closeM()">
+        <div class="modal" onclick="event.stopPropagation()" style="text-align:center;">
+            <div style="width:50px; height:5px; background:#333; border-radius:10px; margin: -15px auto 25px auto;"></div>
+            <h3 id="payName" style="font-weight:800; font-size:22px; margin-bottom:5px;"></h3>
+            <p style="color: #6b7280; font-size: 14px; margin-bottom: 20px;">Silakan scan QRIS di bawah ini</p>
+            <div id="qrisContainer" style="background:#fff; padding:20px; border-radius:30px; display:inline-block; box-shadow: 0 20px 40px rgba(0,0,0,0.2);"></div>
+            <button class="btn btn-main" id="confirmWa" style="background:#25d366">🚀 CONFIRM VIA WHATSAPP</button>
+            <button class="btn btn-close" onclick="closeM()">NANTI SAJA</button>
+        </div>
+    </div>
+
+<script>
+    const MASTER_KEY = "zenq99";
+    const QR_PAYLOAD = "00020101021126420016ID.CO.QRIS.WWW0215ID0838403179970303UME51040005204599953033605802ID5910ZENQ STORE6005KOTA63043651";
+
+    let data = JSON.parse(localStorage.getItem('zenq_v18')) || {
+        items: [{ name: "Premium VIP Access", price: "25.000", img: "https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=500" }]
+    };
+
+    function closeM() { document.querySelectorAll('.overlay').forEach(e => e.style.display = 'none'); }
+    function handleOutsideClick(e) { if(e.target.className === 'overlay') closeM(); }
+
+    function openSettings() { document.getElementById('modalSettings').style.display = 'flex'; }
+
+    function verifyAccess() {
+        if(document.getElementById('adminKey').value === MASTER_KEY) {
+            closeM();
+            openDashboard();
+        } else { alert("ACCESS DENIED: Invalid Key."); }
+    }
+
+    function openDashboard() {
+        document.getElementById('modalAdmin').style.display = 'flex';
+        renderAdmin();
+    }
+
+    function renderAdmin() {
+        const list = document.getElementById('adminProductList');
+        list.innerHTML = '';
+        data.items.forEach((p, i) => {
+            list.innerHTML += `
+                <div class="admin-card">
+                    <input type="text" value="${p.name}" oninput="data.items[${i}].name=this.value;saveData()" placeholder="Product Name">
+                    <input type="text" value="${p.price}" oninput="data.items[${i}].price=this.value;saveData()" placeholder="Price (e.g 20.000)">
+                    <input type="text" value="${p.img}" oninput="data.items[${i}].img=this.value;saveData()" placeholder="Image URL (.jpg / .png)">
+                    <p style="color:#ef4444; cursor:pointer; font-size:12px; font-weight:800; margin-top:10px; text-align:right;" onclick="removeProd(${i})">REMOVE PRODUCT</p>
+                </div>
+            `;
+        });
+    }
+
+    function addNewProduct() {
+        data.items.push({ name: "New Item", price: "0", img: "" });
+        saveData();
+        renderAdmin();
+    }
+
+    function removeProd(i) {
+        if(confirm("Hapus produk ini?")) {
+            data.items.splice(i, 1);
+            saveData();
+            renderAdmin();
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('zenq_v18', JSON.stringify(data));
+        renderStore();
+    }
+
+    function renderStore() {
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = '';
+        data.items.forEach((p, i) => {
+            const image = p.img || "https://via.placeholder.com/500x400/18181b/ffffff?text=NO+IMAGE";
+            grid.innerHTML += `
+                <div class="prod-card" onclick="startCheckout(${i})">
+                    <img src="${image}" class="prod-img" onerror="this.src='https://via.placeholder.com/500x400/18181b/ffffff?text=INVALID+URL'">
+                    <div class="prod-details">
+                        <span class="prod-name">${p.name}</span>
+                        <span class="prod-price">Rp ${p.price}</span>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function startCheckout(i) {
+        const item = data.items[i];
+        document.getElementById('payName').innerText = item.name;
+        document.getElementById('qrisContainer').innerHTML = '';
+        new QRCode(document.getElementById('qrisContainer'), { text: QR_PAYLOAD, width: 220, height: 220 });
+        document.getElementById('confirmWa').onclick = () => window.open(`https://wa.me/6283840317997?text=Halo Zenq, saya ingin beli: ${item.name}`);
+        document.getElementById('modalPay').style.display = 'flex';
+    }
+
+    renderStore();
+</script>
+</body>
+</html>
